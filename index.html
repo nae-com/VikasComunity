@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -487,7 +486,7 @@ JOIN TELEGRAM COMMUNITY
 </a>
 
 <div class="join-note">
-<span>●</span> Connect with us on Telegram
+<span>●</span> Redirecting to Telegram in <span id="countdown">4</span>s...
 </div>
 
 </section>
@@ -554,18 +553,53 @@ Informational and community content only. No specific results or outcomes are gu
 </div>
 
 <script>
+const TELEGRAM_URL = "https://t.me/+Oi85FFj4RqZlN2E1";
+const REDIRECT_DELAY_MS = 4000;
+let hasRedirected = false;
+
 function trackJoinClick(placement){
+  if(typeof fbq === 'function'){
+    fbq('trackCustom','TelegramJoinClick',{
+      content_name:'Vikash Community',
+      placement:placement
+    });
+  }
+}
 
-if(typeof fbq === 'function'){
+function redirectToTelegram(){
+  if(hasRedirected) return;
+  hasRedirected = true;
+  window.location.href = TELEGRAM_URL;
+}
 
-fbq('trackCustom','TelegramJoinClick',{
-content_name:'Vikash Community',
-placement:placement
+// Live 4s -> 0s countdown
+let remainingSeconds = 4;
+const countdownEl = document.getElementById("countdown");
+
+const timerInterval = setInterval(() => {
+  remainingSeconds -= 1;
+  if(countdownEl && remainingSeconds >= 0){
+    countdownEl.textContent = remainingSeconds;
+  }
+  if(remainingSeconds <= 0){
+    clearInterval(timerInterval);
+  }
+}, 1000);
+
+// Auto-redirect after 4 seconds
+const autoRedirectTimeout = setTimeout(() => {
+  trackJoinClick('auto_redirect');
+  redirectToTelegram();
+}, REDIRECT_DELAY_MS);
+
+// If user clicks manually before 4s, cancel auto-redirect timer
+document.querySelectorAll('.join-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    clearTimeout(autoRedirectTimeout);
+    clearInterval(timerInterval);
+    hasRedirected = true;
+  });
 });
-
-}
-
-}
 </script>
 
 </body>
